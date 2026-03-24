@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Membership Engine</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+color:white;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.container{
+width:900px;
+background:#1e293b;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 40px rgba(0,0,0,0.6);
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.card{
+background:#0f172a;
+padding:20px;
+border-radius:10px;
+}
+
+.card h2{
+margin-bottom:10px;
+font-size:18px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:6px;
+border:none;
+}
+
+button{
+width:100%;
+padding:10px;
+border:none;
+border-radius:6px;
+background:#22c55e;
+color:white;
+font-weight:bold;
+cursor:pointer;
+margin-top:6px;
+}
+
+button:hover{
+background:#16a34a;
+}
+
+.result{
+margin-top:20px;
+text-align:center;
+color:#22c55e;
+word-break:break-all;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Subscription Membership Dashboard</h1>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>Register</h2>
+
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="register()">Register</button>
+
+</div>
+
+<div class="card">
+
+<h2>Login</h2>
+
+<input id="loginEmail" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+<div class="card">
+
+<h2>Upgrade Subscription</h2>
+
+<input id="upgradeEmail" placeholder="Email">
+
+<select id="tier">
+<option value="basic">Basic</option>
+<option value="premium">Premium</option>
+</select>
+
+<button onclick="upgrade()">Upgrade</button>
+
+</div>
+
+<div class="card">
+
+<h2>Premium Content</h2>
+
+<input id="premiumEmail" placeholder="Email">
+
+<button onclick="premium()">Access Premium</button>
+
+</div>
+
+<div class="card">
+
+<h2>Admin – View Users</h2>
+
+<button onclick="viewUsers()">Load Users</button>
+
+</div>
+
+</div>
+
+<p class="result" id="result"></p>
+
+</div>
+
+<script>
+
+const API = "http://localhost:5000/api/auth";
+
+async function register(){
+
+const name=document.getElementById("name").value;
+const email=document.getElementById("email").value;
+const password=document.getElementById("password").value;
+
+const res=await fetch(API+"/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({name,email,password})
+});
+
+const data=await res.json();
+show(data);
+
+}
+
+async function login(){
+
+const email=document.getElementById("loginEmail").value;
+const password=document.getElementById("loginPassword").value;
+
+const res=await fetch(API+"/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({email,password})
+});
+
+const data=await res.json();
+show(data);
+
+}
+
+async function upgrade(){
+
+const email=document.getElementById("upgradeEmail").value;
+const tier=document.getElementById("tier").value;
+
+const res=await fetch(API+"/upgrade",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({email,tier})
+});
+
+const data=await res.json();
+show(data);
+
+}
+
+async function premium(){
+
+const email=document.getElementById("premiumEmail").value;
+
+const res=await fetch(API+"/premium-content",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({email})
+});
+
+const data=await res.json();
+show(data);
+
+}
+
+async function viewUsers(){
+
+const res=await fetch(API+"/admin/users");
+
+const data=await res.json();
+
+show(data);
+
+}
+
+function show(data){
+document.getElementById("result").innerText = JSON.stringify(data,null,2);
+}
+
+</script>
+
+</body>
+</html>
